@@ -233,9 +233,19 @@ def process_upload(client: ConvexClient, convex_url: str, worker_secret: str, up
     try:
         local_paths = []
         for f in files:
-            resp = requests.get(f["url"], timeout=DOWNLOAD_TIMEOUT)
+            url = f.get("url")
+            filename = f.get("filename")
+            if not url or not filename:
+                raise ValueError(f"Missing url or filename in file entry: {f}")
+
+            resp = requests.get(url, timeout=DOWNLOAD_TIMEOUT)
             resp.raise_for_status()
-            local_path = os.path.join(download_dir, f["filename"])
+
+            local_path = os.path.join(download_dir, filename)
+            local_path = os.path.realpath(local_path)
+            if not local_path.startswith(os.path.realpath(download_dir)):
+                raise ValueError(f"Invalid filename: {filename}")
+
             with open(local_path, "wb") as out:
                 out.write(resp.content)
             local_paths.append(local_path)
@@ -335,9 +345,21 @@ def main():
 
         try:
             process_upload(client, convex_url, worker_secret, upload_id)
+        except (RuntimeError, ValueError) as e:
+            # Known validation/logic errors (e.g., missing files, path traversal)
+            print(f"[worker] {upload_id} failed: {type(e).__name__}: {e}", file=sys.stderr)
+            try:
+                client.mutation("uploads:markAttemptFailed", {
+                    "uploadId": upload_id,
+                    "workerSecret": worker_secret,
+                    # Short, user-facing reason -- never the raw traceback.
+                    "reason": "Consolidation failed. It will be retried automatically." ,
+                })
+            except Exception as mark_err:
+                print(f"[worker] also failed to record the failure: {mark_err}", file=sys.stderr)
         except Exception as e:
-            reason = str(e) or type(e).__name__
-            print(f"[worker] {upload_id} failed: {reason}", file=sys.stderr)
+            # Unexpected errors
+            print(f"[worker] {upload_id} failed: {type(e).__name__}: {e}", file=sys.stderr)
             traceback.print_exc(file=sys.stderr)
             try:
                 client.mutation("uploads:markAttemptFailed", {
