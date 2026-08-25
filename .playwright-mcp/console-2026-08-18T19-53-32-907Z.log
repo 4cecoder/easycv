@@ -1,0 +1,53 @@
+[     433ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://149.28.44.242/favicon.ico:0
+[     491ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[     491ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[     502ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
+[ 7274606ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[ 7274613ms] [LOG] Attempting reconnect in 1102ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[ 7275944ms] [LOG] WebSocket reconnected at t=7275.9s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[ 8303349ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[ 8303369ms] [LOG] Attempting reconnect in 1017ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[ 8304938ms] [LOG] WebSocket reconnected at t=8304.9s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[10283327ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[10283329ms] [LOG] Attempting reconnect in 1215ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[10284670ms] [LOG] WebSocket reconnected at t=8316.4s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[12960213ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[12960215ms] [LOG] Attempting reconnect in 1245ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[12961591ms] [LOG] WebSocket reconnected at t=8339.4s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[13038331ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[13038331ms] [LOG] Attempting reconnect in 1079ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[13039540ms] [LOG] WebSocket reconnected at t=8417.4s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[17548511ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[17548511ms] [LOG] Attempting reconnect in 934ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[17549550ms] [LOG] WebSocket reconnected at t=8440.1s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[22062516ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[22062517ms] [LOG] Attempting reconnect in 924ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[22063562ms] [LOG] WebSocket reconnected at t=8456.4s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25146994ms] [LOG] Attempting reconnect in 74ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25147084ms] [ERROR] WebSocket connection to 'wss://famous-armadillo-963.convex.cloud/api/1.43.0/sync' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:1
+[25147084ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25147085ms] [LOG] Attempting reconnect in 2472ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25149565ms] [ERROR] WebSocket connection to 'wss://famous-armadillo-963.convex.cloud/api/1.43.0/sync' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:1
+[25149565ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25149565ms] [LOG] Attempting reconnect in 4170ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25153747ms] [ERROR] WebSocket connection to 'wss://famous-armadillo-963.convex.cloud/api/1.43.0/sync' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:1
+[25153747ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25153747ms] [LOG] Attempting reconnect in 6291ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25160045ms] [ERROR] WebSocket connection to 'wss://famous-armadillo-963.convex.cloud/api/1.43.0/sync' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:1
+[25160046ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25160046ms] [LOG] Attempting reconnect in 12482ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25172535ms] [ERROR] WebSocket connection to 'wss://famous-armadillo-963.convex.cloud/api/1.43.0/sync' failed: Error in connection establishment: net::ERR_INTERNET_DISCONNECTED @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:1
+[25172535ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25172535ms] [LOG] Attempting reconnect in 11023ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25174243ms] [LOG] Network recovery detected, reconnecting immediately @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25174523ms] [LOG] WebSocket reconnected at t=8544s after disconnect due to InactiveServer @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[25174523ms] [LOG] Network recovery reconnect saved ~9s of waiting @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[26910326ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[26910342ms] [LOG] Attempting reconnect in 1204ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[26911772ms] [LOG] WebSocket reconnected at t=10281.3s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[27311907ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[27311907ms] [LOG] Attempting reconnect in 1097ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[27313804ms] [LOG] WebSocket reconnected at t=10335s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[27907887ms] [LOG] WebSocket closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[27907890ms] [LOG] Attempting reconnect in 1156ms @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0
+[27909240ms] [LOG] WebSocket reconnected at t=10391.3s after disconnect due to closed with code 1006 @ http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:0

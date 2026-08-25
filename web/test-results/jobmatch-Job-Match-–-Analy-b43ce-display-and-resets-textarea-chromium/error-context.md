@@ -1,0 +1,184 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: jobmatch.spec.ts >> Job Match – Analyze Button Integration >> Clear Results button removes result display and resets textarea
+- Location: e2e/jobmatch.spec.ts:477:3
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+```
+Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+Call log:
+  - navigating to "http://localhost:3000/preview/seed-demo-upload-id", waiting until "load"
+
+```
+
+# Test source
+
+```ts
+  380 |     await expect(
+  381 |       page.getByText(
+  382 |         "Your profile demonstrates strong backend and cloud competency"
+  383 |       )
+  384 |     ).toBeVisible();
+  385 |     await expect(
+  386 |       page.getByText("event-driven architectures (Kafka)")
+  387 |     ).toBeVisible();
+  388 |     await expect(
+  389 |       page.getByText("infrastructure-as-code (Terraform)")
+  390 |     ).toBeVisible();
+  391 |   });
+  392 | 
+  393 |   test("tailored bullets section shows STE-100 suggestions", async ({
+  394 |     page,
+  395 |   }) => {
+  396 |     await page.goto("/preview/seed-demo-upload-id");
+  397 | 
+  398 |     const jobMatchTab = page.getByRole("button", { name: /Job Match/i });
+  399 |     await jobMatchTab.click();
+  400 | 
+  401 |     // The tailored bullets heading should be visible
+  402 |     await expect(
+  403 |       page.getByText("Targeted STE-100 ATS Bullets")
+  404 |     ).toBeVisible();
+  405 | 
+  406 |     // "STE-100 Validated" badge should be present
+  407 |     await expect(page.getByText("STE-100 Validated")).toBeVisible();
+  408 | 
+  409 |     // Verify the three tailored bullets render
+  410 |     await expect(
+  411 |       page.getByText(
+  412 |         "Architected and deployed a microservices platform on AWS"
+  413 |       )
+  414 |     ).toBeVisible();
+  415 |     await expect(
+  416 |       page.getByText("Optimized PostgreSQL query performance by 40%")
+  417 |     ).toBeVisible();
+  418 |     await expect(
+  419 |       page.getByText(
+  420 |         "Led a cross-functional team of 5 engineers to deliver a React-based"
+  421 |       )
+  422 |     ).toBeVisible();
+  423 |   });
+  424 | 
+  425 |   test("score badge shows correct label for moderate match (50-79%)", async ({
+  426 |     page,
+  427 |   }) => {
+  428 |     await page.goto("/preview/seed-demo-upload-id");
+  429 | 
+  430 |     const jobMatchTab = page.getByRole("button", { name: /Job Match/i });
+  431 |     await jobMatchTab.click();
+  432 | 
+  433 |     // A 78% score should show "Moderate Match"
+  434 |     await expect(page.getByText("Moderate Match")).toBeVisible();
+  435 |   });
+  436 | });
+  437 | 
+  438 | test.describe("Job Match – Analyze Button Integration", () => {
+  439 |   test.beforeEach(async ({ page }) => {
+  440 |     mockConvexQueries(page);
+  441 |     mockJobMatchApi(page);
+  442 |   });
+  443 | 
+  444 |   test("pasting text and clicking Analyze shows loading state then results", async ({
+  445 |     page,
+  446 |   }) => {
+  447 |     await page.goto("/preview/seed-demo-upload-id");
+  448 | 
+  449 |     const jobMatchTab = page.getByRole("button", { name: /Job Match/i });
+  450 |     await jobMatchTab.click();
+  451 | 
+  452 |     // Paste a job description
+  453 |     const textarea = page.getByPlaceholder(
+  454 |       "Paste job description or requirements here..."
+  455 |     );
+  456 |     await textarea.fill(
+  457 |       "We are looking for a Senior Software Engineer with TypeScript, React, and AWS experience."
+  458 |     );
+  459 | 
+  460 |     // Click the analyze button
+  461 |     const analyzeBtn = page.getByRole("button", {
+  462 |       name: /Analyze Job Alignment/i,
+  463 |     });
+  464 |     await analyzeBtn.click();
+  465 | 
+  466 |     // Should briefly show loading state
+  467 |     await expect(
+  468 |       page.getByText("Analyzing Compatibility...")
+  469 |     ).toBeVisible();
+  470 | 
+  471 |     // After the API responds, results should appear
+  472 |     await expect(page.getByText("Compatibility Score")).toBeVisible();
+  473 |     await expect(page.getByText("Matched Keywords")).toBeVisible();
+  474 |     await expect(page.getByText("Missing Keywords / Gaps")).toBeVisible();
+  475 |   });
+  476 | 
+  477 |   test("Clear Results button removes result display and resets textarea", async ({
+  478 |     page,
+  479 |   }) => {
+> 480 |     await page.goto("/preview/seed-demo-upload-id");
+      |                ^ Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+  481 | 
+  482 |     const jobMatchTab = page.getByRole("button", { name: /Job Match/i });
+  483 |     await jobMatchTab.click();
+  484 | 
+  485 |     // Paste and analyze
+  486 |     const textarea = page.getByPlaceholder(
+  487 |       "Paste job description or requirements here..."
+  488 |     );
+  489 |     await textarea.fill("Software engineer role with TypeScript");
+  490 | 
+  491 |     const analyzeBtn = page.getByRole("button", {
+  492 |       name: /Analyze Job Alignment/i,
+  493 |     });
+  494 |     await analyzeBtn.click();
+  495 | 
+  496 |     // Wait for results
+  497 |     await expect(page.getByText("Compatibility Score")).toBeVisible();
+  498 | 
+  499 |     // Click Clear Results
+  500 |     const clearBtn = page.getByRole("button", { name: /Clear Results/i });
+  501 |     await clearBtn.click();
+  502 | 
+  503 |     // Results should be gone
+  504 |     await expect(
+  505 |       page.getByText("Compatibility Score")
+  506 |     ).not.toBeVisible();
+  507 | 
+  508 |     // Textarea should be empty
+  509 |     await expect(textarea).toHaveValue("");
+  510 |   });
+  511 | });
+  512 | 
+  513 | test.describe("Job Match – Keyword Progress Bar", () => {
+  514 |   test.beforeEach(async ({ page }) => {
+  515 |     mockConvexQueries(page);
+  516 |     mockJobMatchApi(page);
+  517 |   });
+  518 | 
+  519 |   test("matched vs missing count badges reflect keyword totals", async ({
+  520 |     page,
+  521 |   }) => {
+  522 |     await page.goto("/preview/seed-demo-upload-id");
+  523 | 
+  524 |     const jobMatchTab = page.getByRole("button", { name: /Job Match/i });
+  525 |     await jobMatchTab.click();
+  526 | 
+  527 |     // Matched count badge: "7 Matched"
+  528 |     await expect(page.getByText("7 Matched")).toBeVisible();
+  529 | 
+  530 |     // Missing count badge: "4 Missing"
+  531 |     await expect(page.getByText("4 Missing")).toBeVisible();
+  532 |   });
+  533 | });
+  534 | 
+```

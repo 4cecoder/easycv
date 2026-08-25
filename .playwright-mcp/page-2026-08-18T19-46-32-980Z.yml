@@ -1,0 +1,87 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - link "easyCV AI" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e11]:
+            - generic [ref=e12]: easyCV
+            - generic [ref=e13]: AI
+        - generic [ref=e14]: Resume Intelligence
+      - generic [ref=e16]:
+        - button "Sign In / Sync" [ref=e17]
+        - button "Shortcuts ⌘K" [ref=e22]:
+          - generic [ref=e25]: Shortcuts
+          - generic [ref=e26]: ⌘K
+        - button "Toggle light and dark theme" [ref=e27]
+        - link "New CV" [ref=e34] [cursor=pointer]:
+          - /url: /
+  - main [ref=e40]:
+    - generic [ref=e41]:
+      - generic [ref=e46]:
+        - generic [ref=e47]:
+          - generic [ref=e48]: easyCV Pro
+          - generic [ref=e49]: $14/mo
+        - generic [ref=e50]: Unlimited exports, scoring, and job matching.
+      - button "Instant Free Preview" [ref=e51]
+    - generic [ref=e52]:
+      - generic [ref=e53]: Professional Format
+      - heading "Build your resume" [level=1] [ref=e56]
+      - paragraph [ref=e57]: Upload your CVs. Get a clean, professional resume in seconds.
+    - generic [ref=e58]:
+      - generic [ref=e59]:
+        - generic [ref=e60]: 1-Click Sample Resumes
+        - generic [ref=e64]: Pre-compiled for instant testing
+      - generic [ref=e65]:
+        - button "Alex Mercer Staff SWE Senior Full Stack Engineer" [ref=e66]:
+          - generic [ref=e71]:
+            - generic [ref=e72]:
+              - generic [ref=e73]: Alex Mercer
+              - generic [ref=e74]: Staff SWE
+            - generic [ref=e75]: Senior Full Stack Engineer
+        - button "Dr. Elena Rostova AI Systems Lead AI / ML Systems Architect" [ref=e76]:
+          - generic [ref=e81]:
+            - generic [ref=e82]:
+              - generic [ref=e83]: Dr. Elena Rostova
+              - generic [ref=e84]: AI Systems
+            - generic [ref=e85]: Lead AI / ML Systems Architect
+        - button "Jordan Blake Product Lead Principal Product Director" [ref=e86]:
+          - generic [ref=e91]:
+            - generic [ref=e92]:
+              - generic [ref=e93]: Jordan Blake
+              - generic [ref=e94]: Product Lead
+            - generic [ref=e95]: Principal Product Director
+    - generic [ref=e98]:
+      - generic [ref=e99] [cursor=pointer]:
+        - generic [ref=e104]:
+          - paragraph [ref=e105]: Drop your resume documents here or browse files
+          - paragraph [ref=e106]: Accepts PDF, Markdown, and TXT files • Multi-file consolidation supported
+        - button "Drop your resume documents here or browse files Accepts PDF, Markdown, and TXT files • Multi-file consolidation supported" [ref=e107]
+      - generic [ref=e108]:
+        - generic [ref=e109]: Target Job Requisition (Optional Context for Keyword Optimization)
+        - textbox "Target Job Requisition (Optional Context for Keyword Optimization)" [ref=e115]:
+          - /placeholder: Paste job posting text or URL (Indeed, LinkedIn, Greenhouse, Lever, Workday) to tailor output...
+      - generic [ref=e116]:
+        - button "Generate Resume" [disabled]
+    - generic [ref=e117]:
+      - generic [ref=e118]:
+        - generic [ref=e119]: Private
+        - paragraph [ref=e123]: Deleted after processing.
+      - generic [ref=e124]:
+        - generic [ref=e125]: Professional
+        - paragraph [ref=e131]: Clean, recruiter-ready format.
+      - generic [ref=e132]:
+        - generic [ref=e133]: Fast
+        - paragraph [ref=e138]: Done in under a minute.
+      - generic [ref=e139]:
+        - generic [ref=e140]: PDF Export
+        - paragraph [ref=e146]: Download or share instantly.
+  - contentinfo [ref=e147]:
+    - paragraph [ref=e148]:
+      - text: easyCV uses analytics to improve our service.
+      - link "Privacy" [ref=e149] [cursor=pointer]:
+        - /url: /privacy
+      - text: ·
+      - link "Terms" [ref=e150] [cursor=pointer]:
+        - /url: /terms
+  - button "Help & Support" [ref=e152]

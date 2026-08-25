@@ -1,0 +1,83 @@
+[     714ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[     714ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[     748ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
+[     891ms] Error: [CONVEX Q(auth:getAccountBySession)] [Request ID: 7d6a15958b4773f5] Server Error
+Could not find public function for 'auth:getAccountBySession'.
+
+  Called by client
+    at M.queryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:10469)
+    at ei.localQueryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:42434)
+    at Object.localQueryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:53624)
+    at ev.getLocalResults (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:59056)
+    at getCurrentValue (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56468)
+    at http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56339
+    at az (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:66163)
+    at oy (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:75115)
+    at ov (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:74840)
+    at i (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56276)
+[  142348ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[  142348ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[  142385ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
+[  142515ms] Error: [CONVEX Q(auth:getAccountBySession)] [Request ID: 2ff0c387b44eb592] Server Error
+Could not find public function for 'auth:getAccountBySession'.
+
+  Called by client
+    at M.queryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:10469)
+    at ei.localQueryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:42434)
+    at Object.localQueryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:53624)
+    at ev.getLocalResults (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:59056)
+    at getCurrentValue (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56468)
+    at http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56339
+    at az (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:66163)
+    at oy (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:75115)
+    at ov (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:74840)
+    at i (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56276)
+[  143417ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[  143417ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[  143453ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
+[  143585ms] Error: [CONVEX Q(auth:getAccountBySession)] [Request ID: 21a0ae8529f6d40b] Server Error
+Could not find public function for 'auth:getAccountBySession'.
+
+  Called by client
+    at M.queryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:10469)
+    at ei.localQueryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:42434)
+    at Object.localQueryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:53624)
+    at ev.getLocalResults (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:59056)
+    at getCurrentValue (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56468)
+    at http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56339
+    at az (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:66163)
+    at oy (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:75115)
+    at ov (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:74840)
+    at i (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56276)
+[  145085ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[  145085ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[  145123ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
+[  145250ms] Error: [CONVEX Q(auth:getAccountBySession)] [Request ID: 536b97c25dd9d20f] Server Error
+Could not find public function for 'auth:getAccountBySession'.
+
+  Called by client
+    at M.queryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:10469)
+    at ei.localQueryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:42434)
+    at Object.localQueryResult (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:53624)
+    at ev.getLocalResults (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:59056)
+    at getCurrentValue (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56468)
+    at http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56339
+    at az (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:66163)
+    at oy (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:75115)
+    at ov (http://149.28.44.242/_next/static/chunks/0c6-3l9a13vsk.js:1:74840)
+    at i (http://149.28.44.242/_next/static/chunks/08fh1i6g2li9k.js:2:56276)
+[  337533ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[  337533ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[  337570ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
+[  343024ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[  343024ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[  343057ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
+[  344052ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[  344052ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[  344100ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
+[  365282ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[  365283ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[  365321ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
+[  366276ms] [ERROR] Access to fetch at 'http://127.0.0.1:8765/rpc' from origin 'http://149.28.44.242' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`. @ http://149.28.44.242/:0
+[  366276ms] [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:8765/rpc:0
+[  366310ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://149.28.44.242/api/dev/lan-ip:0
