@@ -1,0 +1,769 @@
+diff --git a/backend/worker.py b/backend/worker.py
+index 6f87c7d..0d4e4e4 100644
+--- a/backend/worker.py
++++ b/backend/worker.py
+@@ -51,6 +51,9 @@ import traceback
+ from pathlib import Path
+ from typing import Optional
+ 
++# Ensure repo root is on sys.path
++sys.path.insert(0, str(Path(__file__).parent.parent.resolve()))
++
+ import requests
+ from convex import ConvexClient
+ from dotenv import load_dotenv
+diff --git a/web/app/layout.tsx b/web/app/layout.tsx
+index 5a40f71..2dd5c00 100644
+--- a/web/app/layout.tsx
++++ b/web/app/layout.tsx
+@@ -8,7 +8,8 @@ import { PostHogProvider } from "./PostHogProvider";
+ // Figtree is Astryx's own documented font stack (--font-family-body /
+ // --font-family-heading in @astryxdesign/core) -- used here as the same
+ // visual-identity token, loaded normally via next/font (no astryx package).
+-import { MicrosoftSuiteHeader } from "@/components/MicrosoftSuiteHeader";
++import { AppHeader } from "@/components/AppHeader";
++import { DevDebugMenu } from "@/components/DevDebugMenu";
+ 
+ const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans" });
+ 
+@@ -20,13 +21,21 @@ export const metadata = {
+ 
+ export default function RootLayout({ children }: { children: ReactNode }) {
+   return (
+-    <html lang="en" className={cn("font-sans", figtree.variable)}>
+-      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary">
++    <html lang="en" className={cn("dark font-sans", figtree.variable)} style={{ colorScheme: "dark" }}>
++      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary dark">
+         <PostHogProvider>
+           <ConvexClientProvider>
+             <div className="flex min-h-screen flex-col">
+-              <MicrosoftSuiteHeader />
++              <AppHeader />
+               <div className="flex-1">{children}</div>
++              <footer className="border-t border-border py-4 px-6 text-center">
++                <p className="text-[11px] text-muted-foreground">
++                  easyCV uses analytics to improve our service.{" "}
++                  <a href="/privacy" className="underline hover:text-foreground transition-colors">Privacy</a>{" "}
++                  · <a href="/terms" className="underline hover:text-foreground transition-colors">Terms</a>
++                </p>
++              </footer>
++              <DevDebugMenu />
+             </div>
+           </ConvexClientProvider>
+         </PostHogProvider>
+diff --git a/web/app/page.tsx b/web/app/page.tsx
+index 452febe..f74c220 100644
+--- a/web/app/page.tsx
++++ b/web/app/page.tsx
+@@ -34,6 +34,9 @@ import {
+ 
+ import { detectJobUrls } from "@/lib/jobUrlDetector";
+ import { LoadingSplashScreen } from "@/components/LoadingSplashScreen";
++import { collectDeviceProfile } from "@/lib/fingerprint";
++import { trackUploadStarted, trackUploadComplete } from "@/lib/analytics";
++import { RecentUploadsList } from "@/components/RecentUploadsList";
+ 
+ const ACCEPTED_EXTENSIONS = ".pdf,.txt,.md";
+ 
+@@ -175,13 +178,35 @@ export default function UploadPage() {
+     setError(null);
+     setPending(true);
+ 
++    const device = await collectDeviceProfile();
++    const fileTypes = files.map((f) => f.name.split(".").pop() || "");
++    const totalSizeKb = files.reduce((sum, f) => sum + f.size / 1024, 0);
++
++    trackUploadStarted({
++      fileCount: files.length,
++      fileTypes,
++      totalSizeKb,
++      hasJobDescription: Boolean(jobDescription.trim()),
++      hasJobUrl: detectedJobInfo.hasUrl,
++      device,
++    });
++
+     const formData = new FormData(event.currentTarget);
++    const t0 = Date.now();
+     try {
+       const res = await fetch("/api/upload", { method: "POST", body: formData });
+       const body = await res.json().catch(() => ({}));
+       if (!res.ok) {
+         throw new Error(body.error ?? `Upload failed (${res.status})`);
+       }
++
++      trackUploadComplete({
++        uploadId: body.uploadId,
++        processingTimeMs: Date.now() - t0,
++        fileCount: files.length,
++        device,
++      });
++
+       posthog.capture("cv_uploaded", {
+         file_count: files.length,
+         upload_id: body.uploadId,
+@@ -200,7 +225,7 @@ export default function UploadPage() {
+     <div className="relative min-h-[calc(100vh-3rem)] w-full fluent-subtle-grid pb-16">
+       <main className="mx-auto flex w-full max-w-4xl flex-col items-center gap-6 px-4 pt-8 sm:px-6">
+         
+-        {/* Microsoft 365 Copilot Style Pro Tier Banner */}
++        {/* Pro Tier Plan Banner */}
+         <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-lg border border-primary/25 bg-primary/[0.04] p-4 shadow-xs">
+           <div className="flex items-center gap-3">
+             <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-xs">
+@@ -246,8 +271,9 @@ export default function UploadPage() {
+         {/* Quick-Start Template Gallery */}
+         <div className="w-full flex flex-col gap-2">
+           <div className="flex items-center justify-between px-1">
+-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+-              ⚡ Instant 1-Click Samples
++            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
++              <Zap className="size-3.5 text-primary" />
++              <span>1-Click Sample Resumes</span>
+             </span>
+             <span className="text-[11px] text-muted-foreground">Pre-compiled for instant testing</span>
+           </div>
+@@ -275,6 +301,9 @@ export default function UploadPage() {
+           </div>
+         </div>
+ 
++        {/* Persistent Browser-Fingerprinted Recent Documents */}
++        <RecentUploadsList />
++
+         {/* Main Upload / Job Requisition Card */}
+         <Card className="w-full border-border bg-card shadow-xs rounded-lg overflow-hidden">
+           <CardContent className="p-6">
+diff --git a/web/convex/_generated/api.d.ts b/web/convex/_generated/api.d.ts
+index a76575a..8c5dfed 100644
+--- a/web/convex/_generated/api.d.ts
++++ b/web/convex/_generated/api.d.ts
+@@ -16,6 +16,7 @@ import type * as payments from "../payments.js";
+ import type * as profiles from "../profiles.js";
+ import type * as resumeFiles from "../resumeFiles.js";
+ import type * as seed from "../seed.js";
++import type * as telemetry from "../telemetry.js";
+ import type * as uploads from "../uploads.js";
+ import type * as workerAuth from "../workerAuth.js";
+ 
+@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
+   profiles: typeof profiles;
+   resumeFiles: typeof resumeFiles;
+   seed: typeof seed;
++  telemetry: typeof telemetry;
+   uploads: typeof uploads;
+   workerAuth: typeof workerAuth;
+ }>;
+diff --git a/web/convex/schema.ts b/web/convex/schema.ts
+index bb0ccf8..0c7ccd5 100644
+--- a/web/convex/schema.ts
++++ b/web/convex/schema.ts
+@@ -53,7 +53,9 @@ export default defineSchema({
+     jobDescription: v.optional(v.string()),
+     jobLink: v.optional(v.string()),
+     consolidationMetadata: v.optional(v.any()),
+-  }).index("by_status", ["status"]),
++  })
++    .index("by_status", ["status"])
++    .index("by_session", ["sessionId", "createdAt"]),
+ 
+   // Mirrors pipeline.py's FoundFile dataclass (pipeline.py:77-84). Raw bytes
+   // live in Convex file storage (storageId); this row is metadata only.
+@@ -122,4 +124,64 @@ export default defineSchema({
+     .index("by_stripe_session", ["stripeSessionId"])
+     .index("by_download_token", ["downloadToken"])
+     .index("by_upload", ["uploadId"]),
++
++  candidateInsights: defineTable({
++    sessionId: v.string(),
++    uploadId: v.optional(v.id("uploads")),
++    targetRole: v.optional(v.string()),
++    targetSeniority: v.optional(v.string()),
++    targetSalaryRange: v.optional(v.string()),
++    targetCompanies: v.optional(v.array(v.string())),
++    workPreference: v.optional(v.string()),
++    yearsExperience: v.optional(v.number()),
++    primaryIndustry: v.optional(v.string()),
++    activelyLooking: v.optional(v.boolean()),
++    updatedAt: v.number(),
++  })
++    .index("by_session", ["sessionId"])
++    .index("by_upload", ["uploadId"]),
++
++  // Silent device telemetry — collected on every upload and page view.
++  // Pairs browser fingerprint with resume processing data.
++  deviceTelemetry: defineTable({
++    sessionId: v.string(),
++    uploadId: v.optional(v.id("uploads")),
++    // Browser
++    browser: v.string(),
++    browserVersion: v.string(),
++    os: v.string(),
++    osVersion: v.string(),
++    language: v.string(),
++    timezone: v.string(),
++    // Hardware
++    cores: v.number(),
++    memoryGb: v.number(),
++    gpuRenderer: v.string(),
++    platform: v.string(),
++    // Display
++    screenWidth: v.number(),
++    screenHeight: v.number(),
++    pixelRatio: v.number(),
++    // Capabilities
++    touchSupport: v.boolean(),
++    webgl: v.boolean(),
++    webgpu: v.boolean(),
++    tier: v.string(), // "budget" | "mid" | "high" | "unknown"
++    // Connection
++    connectionType: v.string(),
++    downlink: v.number(),
++    // Upload context
++    processingTimeMs: v.optional(v.number()),
++    fileCount: v.optional(v.number()),
++    fileTypes: v.optional(v.array(v.string())),
++    totalSizeKb: v.optional(v.number()),
++    // Funnel position
++    reachedPreview: v.optional(v.boolean()),
++    reachedCheckout: v.optional(v.boolean()),
++    paid: v.optional(v.boolean()),
++    timestamp: v.number(),
++  })
++    .index("by_session", ["sessionId"])
++    .index("by_upload", ["uploadId"])
++    .index("by_tier", ["tier", "timestamp"]),
+ });
+diff --git a/web/convex/telemetry.ts b/web/convex/telemetry.ts
+new file mode 100644
+index 0000000..1d927d0
+--- /dev/null
++++ b/web/convex/telemetry.ts
+@@ -0,0 +1,110 @@
++import { mutation, query } from "./_generated/server";
++import { v } from "convex/values";
++
++/**
++ * Silent device telemetry — called once per upload and on key funnel events.
++ * All fields except sessionId are optional so partial data still gets stored.
++ */
++export const saveDeviceTelemetry = mutation({
++  args: {
++    sessionId: v.string(),
++    uploadId: v.optional(v.id("uploads")),
++    browser: v.string(),
++    browserVersion: v.string(),
++    os: v.string(),
++    osVersion: v.string(),
++    language: v.string(),
++    timezone: v.string(),
++    cores: v.number(),
++    memoryGb: v.number(),
++    gpuRenderer: v.string(),
++    platform: v.string(),
++    screenWidth: v.number(),
++    screenHeight: v.number(),
++    pixelRatio: v.number(),
++    touchSupport: v.boolean(),
++    webgl: v.boolean(),
++    webgpu: v.boolean(),
++    tier: v.string(),
++    connectionType: v.string(),
++    downlink: v.number(),
++    processingTimeMs: v.optional(v.number()),
++    fileCount: v.optional(v.number()),
++    fileTypes: v.optional(v.array(v.string())),
++    totalSizeKb: v.optional(v.number()),
++    reachedPreview: v.optional(v.boolean()),
++    reachedCheckout: v.optional(v.boolean()),
++    paid: v.optional(v.boolean()),
++    timestamp: v.number(),
++  },
++  handler: async (ctx, args) => {
++    return await ctx.db.insert("deviceTelemetry", args);
++  },
++});
++
++/**
++ * Update funnel position for an existing telemetry row.
++ * Called as user progresses: upload → preview → checkout → paid.
++ */
++export const updateFunnelPosition = mutation({
++  args: {
++    uploadId: v.id("uploads"),
++    reachedPreview: v.optional(v.boolean()),
++    reachedCheckout: v.optional(v.boolean()),
++    paid: v.optional(v.boolean()),
++  },
++  handler: async (ctx, { uploadId, ...fields }) => {
++    const existing = await ctx.db
++      .query("deviceTelemetry")
++      .withIndex("by_upload", (q) => q.eq("uploadId", uploadId))
++      .first();
++    if (existing) {
++      await ctx.db.patch(existing._id, fields);
++    }
++  },
++});
++
++/**
++ * Update processing time after worker completes.
++ */
++export const recordProcessingTime = mutation({
++  args: {
++    uploadId: v.id("uploads"),
++    processingTimeMs: v.number(),
++  },
++  handler: async (ctx, { uploadId, processingTimeMs }) => {
++    const existing = await ctx.db
++      .query("deviceTelemetry")
++      .withIndex("by_upload", (q) => q.eq("uploadId", uploadId))
++      .first();
++    if (existing) {
++      await ctx.db.patch(existing._id, { processingTimeMs });
++    }
++  },
++});
++
++/**
++ * Aggregate telemetry for analytics dashboard.
++ */
++export const getTelemetryStats = query({
++  args: {},
++  handler: async (ctx) => {
++    const all = await ctx.db.query("deviceTelemetry").collect();
++    const total = all.length;
++    if (total === 0) return { total: 0, tiers: {}, browsers: {}, oss: {}, avgCores: 0 };
++
++    const tiers: Record<string, number> = {};
++    const browsers: Record<string, number> = {};
++    const oss: Record<string, number> = {};
++    let totalCores = 0;
++
++    for (const row of all) {
++      tiers[row.tier] = (tiers[row.tier] || 0) + 1;
++      browsers[row.browser] = (browsers[row.browser] || 0) + 1;
++      oss[row.os] = (oss[row.os] || 0) + 1;
++      totalCores += row.cores;
++    }
++
++    return { total, tiers, browsers, oss, avgCores: Math.round(totalCores / total) };
++  },
++});
+diff --git a/web/lib/analytics.ts b/web/lib/analytics.ts
+new file mode 100644
+index 0000000..818cd16
+--- /dev/null
++++ b/web/lib/analytics.ts
+@@ -0,0 +1,199 @@
++/**
++ * Analytics Event Tracker
++ *
++ * Structured PostHog events at every funnel step.
++ * Silent — no user-visible effects.
++ */
++import posthog from "posthog-js";
++import type { DeviceProfile } from "./fingerprint";
++
++function safeCapture(event: string, props?: Record<string, unknown>) {
++  try {
++    if (typeof window !== "undefined" && posthog) {
++      posthog.capture(event, props);
++    }
++  } catch { /* telemetry must never break the app */ }
++}
++
++// ── Upload Funnel ──────────────────────────────────────────────────────
++
++export function trackUploadStarted(props: {
++  fileCount: number;
++  fileTypes: string[];
++  totalSizeKb: number;
++  hasJobDescription: boolean;
++  hasJobUrl: boolean;
++  device: DeviceProfile;
++}) {
++  safeCapture("upload_started", {
++    file_count: props.fileCount,
++    file_types: props.fileTypes,
++    total_size_kb: props.totalSizeKb,
++    has_job_description: props.hasJobDescription,
++    has_job_url: props.hasJobUrl,
++    device_tier: props.device.tier,
++    browser: props.device.browser,
++    os: props.device.os,
++    cores: props.device.cores,
++    gpu: props.device.gpuRenderer,
++    webgpu: props.device.webgpu,
++  });
++}
++
++export function trackUploadComplete(props: {
++  uploadId: string;
++  processingTimeMs: number;
++  fileCount: number;
++  device: DeviceProfile;
++}) {
++  safeCapture("upload_complete", {
++    upload_id: props.uploadId,
++    processing_time_ms: props.processingTimeMs,
++    file_count: props.fileCount,
++    device_tier: props.device.tier,
++  });
++}
++
++// ── Preview Funnel ─────────────────────────────────────────────────────
++
++export function trackPreviewViewed(props: {
++  uploadId: string;
++  qualityScore: number;
++  hasJobMatch: boolean;
++  device: DeviceProfile;
++}) {
++  safeCapture("preview_viewed", {
++    upload_id: props.uploadId,
++    quality_score: props.qualityScore,
++    has_job_match: props.hasJobMatch,
++    device_tier: props.device.tier,
++  });
++}
++
++export function trackPreviewTabSwitch(props: {
++  uploadId: string;
++  tab: string;
++}) {
++  safeCapture("preview_tab_switch", {
++    upload_id: props.uploadId,
++    tab: props.tab,
++  });
++}
++
++export function trackPreviewAction(props: {
++  uploadId: string;
++  action: "copy_text" | "export_html" | "copy_json" | "copy_bullet";
++  device: DeviceProfile;
++}) {
++  safeCapture("preview_action", {
++    upload_id: props.uploadId,
++    action: props.action,
++    device_tier: props.device.tier,
++  });
++}
++
++// ── Checkout Funnel ────────────────────────────────────────────────────
++
++export function trackCheckoutInitiated(props: {
++  uploadId: string;
++  mode: string;
++  device: DeviceProfile;
++}) {
++  safeCapture("checkout_initiated", {
++    upload_id: props.uploadId,
++    mode: props.mode,
++    device_tier: props.device.tier,
++    browser: props.device.browser,
++    os: props.device.os,
++  });
++}
++
++export function trackCheckoutCompleted(props: {
++  uploadId: string;
++  amountCents: number;
++  currency: string;
++  device: DeviceProfile;
++}) {
++  safeCapture("checkout_completed", {
++    upload_id: props.uploadId,
++    amount_cents: props.amountCents,
++    currency: props.currency,
++    device_tier: props.device.tier,
++  });
++}
++
++export function trackCheckoutFailed(props: {
++  uploadId: string;
++  error: string;
++  device: DeviceProfile;
++}) {
++  safeCapture("checkout_failed", {
++    upload_id: props.uploadId,
++    error: props.error,
++    device_tier: props.device.tier,
++  });
++}
++
++export function trackDownloadStarted(props: {
++  uploadId: string;
++  device: DeviceProfile;
++}) {
++  safeCapture("download_started", {
++    upload_id: props.uploadId,
++    device_tier: props.device.tier,
++  });
++}
++
++// ── Wizard Funnel ──────────────────────────────────────────────────────
++
++export function trackWizardStepCompleted(props: {
++  step: number;
++  stepName: string;
++  sessionId: string;
++  device: DeviceProfile;
++}) {
++  safeCapture("wizard_step_completed", {
++    step: props.step,
++    step_name: props.stepName,
++    session_id: props.sessionId,
++    device_tier: props.device.tier,
++  });
++}
++
++export function trackWizardCompleted(props: {
++  sessionId: string;
++  hasSalaryRange: boolean;
++  hasDreamCompanies: boolean;
++  device: DeviceProfile;
++}) {
++  safeCapture("wizard_completed", {
++    session_id: props.sessionId,
++    has_salary_range: props.hasSalaryRange,
++    has_dream_companies: props.hasDreamCompanies,
++    device_tier: props.device.tier,
++  });
++}
++
++// ── Job Match ──────────────────────────────────────────────────────────
++
++export function trackJobMatchAnalyzed(props: {
++  uploadId: string;
++  matchScore: number;
++  matchedCount: number;
++  missingCount: number;
++  device: DeviceProfile;
++}) {
++  safeCapture("job_match_analyzed", {
++    upload_id: props.uploadId,
++    match_score: props.matchScore,
++    matched_count: props.matchedCount,
++    missing_count: props.missingCount,
++    device_tier: props.device.tier,
++  });
++}
++
++// ── Generic ────────────────────────────────────────────────────────────
++
++export function trackEvent(event: string, props?: Record<string, unknown>) {
++  safeCapture(event, props);
++}
+diff --git a/web/lib/fingerprint.ts b/web/lib/fingerprint.ts
+new file mode 100644
+index 0000000..64354e0
+--- /dev/null
++++ b/web/lib/fingerprint.ts
+@@ -0,0 +1,208 @@
++/**
++ * Browser Session & Device Fingerprint Utility
++ *
++ * Zero-login identifier + silent device telemetry collection.
++ * Pairs every upload with rich device/browser data for product analytics.
++ */
++
++const SESSION_STORAGE_KEY = "easycv_browser_session";
++const COOKIE_NAME = "cv_session";
++const DEVICE_CACHE_KEY = "easycv_device_profile";
++const DEVICE_CACHE_TTL = 86400000; // 24h
++
++export interface DeviceProfile {
++  sessionId: string;
++  // Browser
++  browser: string;
++  browserVersion: string;
++  os: string;
++  osVersion: string;
++  language: string;
++  languages: string[];
++  timezone: string;
++  // Hardware
++  cores: number;
++  memoryGb: number;
++  gpuRenderer: string;
++  platform: string;
++  // Display
++  screenWidth: number;
++  screenHeight: number;
++  colorDepth: number;
++  pixelRatio: number;
++  // Capabilities
++  touchSupport: boolean;
++  webgl: boolean;
++  webgpu: boolean;
++  serviceWorker: boolean;
++  cookiesEnabled: boolean;
++  doNotTrack: boolean;
++  // Connection
++  connectionType: string;
++  downlink: number;
++  // Derived
++  tier: "budget" | "mid" | "high" | "unknown";
++  timestamp: number;
++}
++
++function parseUA(ua: string) {
++  const browser = (() => {
++    if (ua.includes("Firefox/")) return "Firefox";
++    if (ua.includes("Edg/")) return "Edge";
++    if (ua.includes("Chrome/")) return "Chrome";
++    if (ua.includes("Safari/") && !ua.includes("Chrome")) return "Safari";
++    return "Other";
++  })();
++
++  const version = (() => {
++    const patterns: Record<string, RegExp> = {
++      Firefox: /Firefox\/([\d.]+)/,
++      Edge: /Edg\/([\d.]+)/,
++      Chrome: /Chrome\/([\d.]+)/,
++      Safari: /Version\/([\d.]+)/,
++    };
++    return patterns[browser]?.exec(ua)?.[1] ?? "unknown";
++  })();
++
++  const os = (() => {
++    if (ua.includes("Mac OS X")) return "macOS";
++    if (ua.includes("Windows NT 10")) return "Windows 10";
++    if (ua.includes("Windows NT 11") || (ua.includes("Windows") && ua.includes("11"))) return "Windows 11";
++    if (ua.includes("Windows")) return "Windows";
++    if (ua.includes("Linux")) return "Linux";
++    if (ua.includes("Android")) return "Android";
++    if (ua.includes("iPhone") || ua.includes("iPad")) return "iOS";
++    return "Unknown";
++  })();
++
++  const osVersion = (() => {
++    const m = ua.match(/(?:Mac OS X|Windows NT|Android|CPU iPhone OS)[ _]([\d_.]+)/);
++    return m ? m[1].replace(/_/g, ".") : "unknown";
++  })();
++
++  return { browser, browserVersion: version, os, osVersion };
++}
++
++function detectGPU(): string {
++  try {
++    const canvas = document.createElement("canvas");
++    const gl = canvas.getContext("webgl");
++    if (!gl) return "none";
++    const ext = gl.getExtension("WEBGL_debug_renderer_info");
++    if (!ext) return "webgl";
++    const info = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
++    return info || "unknown";
++  } catch {
++    return "unknown";
++  }
++}
++
++function detectWebGPU(): boolean {
++  try {
++    return typeof navigator !== "undefined" && "gpu" in navigator;
++  } catch {
++    return false;
++  }
++}
++
++function classifyTier(cores: number, memoryGb: number, gpu: string): DeviceProfile["tier"] {
++  const hasHighEndGpu = /RTX|GTX|Apple|Metal|Radeon|Adreno 7|Xclipse/.test(gpu);
++  if (cores >= 8 && memoryGb >= 8 && hasHighEndGpu) return "high";
++  if (cores >= 4 && memoryGb >= 4) return "mid";
++  if (cores >= 2) return "budget";
++  return "unknown";
++}
++
++export function getBrowserSessionId(): string {
++  if (typeof window === "undefined") return "";
++
++  let sessionId = localStorage.getItem(SESSION_STORAGE_KEY);
++  if (!sessionId) {
++    const match = document.cookie.split("; ").find((row) => row.startsWith(`${COOKIE_NAME}=`));
++    if (match) sessionId = match.split("=")[1];
++  }
++  if (!sessionId) {
++    sessionId = typeof crypto !== "undefined" && crypto.randomUUID
++      ? crypto.randomUUID()
++      : "sess_" + Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
++    localStorage.setItem(SESSION_STORAGE_KEY, sessionId);
++  }
++
++  const expires = new Date();
++  expires.setFullYear(expires.getFullYear() + 1);
++  document.cookie = `${COOKIE_NAME}=${sessionId}; path=/; expires=${expires.toUTCString()}; SameSite=Lax`;
++
++  return sessionId;
++}
++
++/**
++ * Collect full device profile. Cached for 24h to avoid repeated detection.
++ * Silent — no user interaction required.
++ */
++export async function collectDeviceProfile(): Promise<DeviceProfile> {
++  if (typeof window === "undefined") {
++    return emptyProfile("");
++  }
++
++  const cached = localStorage.getItem(DEVICE_CACHE_KEY);
++  if (cached) {
++    try {
++      const parsed = JSON.parse(cached) as DeviceProfile;
++      if (Date.now() - parsed.timestamp < DEVICE_CACHE_TTL) return parsed;
++    } catch { /* ignore corrupt cache */ }
++  }
++
++  const sessionId = getBrowserSessionId();
++  const ua = navigator.userAgent;
++  const { browser, browserVersion, os, osVersion } = parseUA(ua);
++
++  const cores = navigator.hardwareConcurrency || 0;
++  const memoryGb = (navigator as any).deviceMemory || 0;
++  const gpu = detectGPU();
++  const tier = classifyTier(cores, memoryGb, gpu);
++
++  const profile: DeviceProfile = {
++    sessionId,
++    browser, browserVersion, os, osVersion,
++    language: navigator.language,
++    languages: navigator.languages || [navigator.language],
++    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
++    cores, memoryGb,
++    gpuRenderer: gpu,
++    platform: navigator.platform,
++    screenWidth: screen.width,
++    screenHeight: screen.height,
++    colorDepth: screen.colorDepth,
++    pixelRatio: window.devicePixelRatio || 1,
++    touchSupport: "ontouchstart" in window,
++    webgl: !!document.createElement("canvas").getContext("webgl"),
++    webgpu: detectWebGPU(),
++    serviceWorker: "serviceWorker" in navigator,
++    cookiesEnabled: navigator.cookieEnabled,
++    doNotTrack: navigator.doNotTrack === "1",
++    connectionType: (navigator as any).connection?.effectiveType || "unknown",
++    downlink: (navigator as any).connection?.downlink || 0,
++    tier,
++    timestamp: Date.now(),
++  };
++
++  try { localStorage.setItem(DEVICE_CACHE_KEY, JSON.stringify(profile)); } catch { /* quota */ }
++
++  return profile;
++}
++
++function emptyProfile(sessionId: string): DeviceProfile {
++  return {
++    sessionId,
++    browser: "unknown", browserVersion: "unknown",
++    os: "unknown", osVersion: "unknown",
++    language: "en", languages: ["en"],
++    timezone: "UTC",
++    cores: 0, memoryGb: 0, gpuRenderer: "unknown", platform: "unknown",
++    screenWidth: 0, screenHeight: 0, colorDepth: 0, pixelRatio: 1,
++    touchSupport: false, webgl: false, webgpu: false,
++    serviceWorker: false, cookiesEnabled: false, doNotTrack: false,
++    connectionType: "unknown", downlink: 0,
++    tier: "unknown", timestamp: Date.now(),
++  };
++}
