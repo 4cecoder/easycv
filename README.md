@@ -26,7 +26,19 @@ easycv scan ~/Downloads ~/Desktop --llm openai
 
 # Dry run to preview before copying
 easycv scan ~/Downloads --dry-run
+
+# Build a regular Indeed search link without fetching the site
+indeed search-url "audio software tester" --location Remote --posted-days 7
+
+# Screen a job description you pasted into a local text file
+indeed screen --title "Linux audio plugin tester" --company Example --url "https://www.indeed.com/viewjob?jk=..." --keyword Linux --keyword audio --file job-description.txt
 ```
+
+The `indeed` helper only creates ordinary Indeed search URLs and structures
+job details that you provide locally (through a text file or standard input).
+It does not scrape or fetch Indeed pages, extract job data automatically, or
+submit applications. Review the posting on Indeed and make any contact or
+application decisions there yourself.
 
 ## LLM Configuration
 

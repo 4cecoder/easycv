@@ -20,6 +20,7 @@ dependencies = [
 [project.scripts]
 easycv = "backend.pipeline:main"
 easycv-automation = "automation.steer:main"
+indeed = "backend.indeed_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["backend*", "automation*"]
